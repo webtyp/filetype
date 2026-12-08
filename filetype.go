@@ -168,6 +168,19 @@ func NewAllowlist(t ...Type) Allowlist {
 	return Allowlist{allowed: t}
 }
 
+// Allows reports whether the policy accepts files of type t, before any file exists: a screen offers «Take photo»
+// only on a field that accepts the JPEG a camera gives.
+//
+//	if filetype.Scans.Allows(filetype.JPEG) { /* offer the camera */ }
+func (a Allowlist) Allows(t Type) bool {
+	for _, allowed := range a.allowed {
+		if allowed.name == t.name {
+			return true
+		}
+	}
+	return false
+}
+
 // Validate detects data's type and checks it against the policy.
 // The error names the type actually found, so a rejection is diagnosable.
 func (a Allowlist) Validate(data []byte) (Type, error) {
@@ -175,10 +188,8 @@ func (a Allowlist) Validate(data []byte) (Type, error) {
 	if !ok {
 		return Type{}, fmt.Err("filetype: unrecognized content - no known signature")
 	}
-	for _, allowed := range a.allowed {
-		if allowed.name == t.name {
-			return t, nil
-		}
+	if a.Allows(t) {
+		return t, nil
 	}
 	return Type{}, fmt.Err("filetype:", t.name, "is not allowed")
 }

@@ -325,3 +325,15 @@ func TestByKey_NamesTheTypeFromTheExtension(t *testing.T) {
 		}
 	}
 }
+
+func TestAllowlist_AllowsAnswersBeforeAnyFileExists(t *testing.T) {
+	if !filetype.Scans.Allows(filetype.JPEG) || !filetype.Scans.Allows(filetype.PDF) {
+		t.Error("Scans must allow the JPEG a camera gives and PDF")
+	}
+	if filetype.Documents.Allows(filetype.JPEG) {
+		t.Error("Documents must not allow a photo")
+	}
+	if (filetype.Allowlist{}).Allows(filetype.JPEG) {
+		t.Error("the zero policy allows nothing")
+	}
+}
