@@ -304,3 +304,24 @@ func contains(s, sub string) bool {
 	}
 	return false
 }
+
+// A stored file's key is an id plus its type's extension: the key names the type without reading the bytes.
+func TestByKey_NamesTheTypeFromTheExtension(t *testing.T) {
+	for _, c := range []struct {
+		key  string
+		want filetype.Type
+		ok   bool
+	}{
+		{"1796689249922000001.pdf", filetype.PDF, true},
+		{"17966.jpg", filetype.JPEG, true},
+		{"17966.docx", filetype.DOCX, true},
+		{"17966.txt", filetype.Type{}, false},
+		{".pdf", filetype.Type{}, false},
+		{"", filetype.Type{}, false},
+	} {
+		got, ok := filetype.ByKey(c.key)
+		if ok != c.ok || got.String() != c.want.String() {
+			t.Errorf("ByKey(%q) = %v %v, want %v %v", c.key, got, ok, c.want, c.ok)
+		}
+	}
+}

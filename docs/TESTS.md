@@ -16,3 +16,4 @@
 | [TestAllowlistAcceptsListedType](../tests/filetype_test.go) | `Images.Validate(png)` ok |
 | [TestZeroAllowlistAcceptsNothing](../tests/filetype_test.go) | `empty.Validate(png)` → error |
 | [TestUnknownIsRejected](../tests/filetype_test.go) | `Images.Validate(unknown)` → error |
+| [TestByKey_NamesTheTypeFromTheExtension](../tests/filetype_test.go) | `ByKey("….pdf")` → `PDF`; `ByKey("….jpg")` → `JPEG`; `ByKey("….docx")` → `DOCX`; `ByKey("….txt")`, `ByKey(".pdf")` and `ByKey("")` → not known |

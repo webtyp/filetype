@@ -86,6 +86,23 @@ func (t Type) Scriptable() bool {
 	return t.name == SVG.name || t.name == HTML.name || t.name == OfficeMacro.name || t.name == OLE.name
 }
 
+// known is every type this package detects, in the order ByKey checks them.
+var known = []Type{PNG, JPEG, GIF, WebP, PDF, SVG, HTML, MP4, MOV, WebM, MP3, WAV, OGG, M4A, DOCX, XLSX, PPTX, OfficeMacro, OLE}
+
+// ByKey returns the type of a stored file from its key, which crud mints as an id plus the type's extension
+// ("1796….pdf" → PDF): what a screen shows for a file whose bytes it has not read. ok=false for an extension this
+// package does not know.
+//
+//	if t, ok := filetype.ByKey(row.File); ok { label = t.String() }
+func ByKey(key string) (t Type, ok bool) {
+	for _, k := range known {
+		if n := len(key) - len(k.Ext); n > 0 && key[n:] == k.Ext {
+			return k, true
+		}
+	}
+	return Type{}, false
+}
+
 // Detect returns the type deduced from data's leading bytes.
 // ok=false means no known signature matched — the caller must reject the content, and
 // never fall back to what the client claimed.
